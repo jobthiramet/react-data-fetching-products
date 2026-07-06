@@ -1,29 +1,47 @@
+import axios from "axios";
 import "./App.css";
+import { useEffect, useState } from "react";
+import ProductCard from "./components/ProductCard";
 
 function App() {
+  const [productInfo, setProductInfo] = useState([]);
+
+  const fetchProduct = async () => {
+    try {
+      const response = await axios.get("http://localhost:4001/products");
+      setProductInfo(response.data.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchProduct();
+  }, [productInfo]);
+
+  const deleteProduct = async (id) => {
+    try {
+      const response = await axios.delete(
+        `http://localhost:4001/products/${id}`,
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   return (
     <div className="App">
       <div className="app-wrapper">
         <h1 className="app-title">Products</h1>
       </div>
       <div className="product-list">
-        <div className="product">
-          <div className="product-preview">
-            <img
-              src="https://via.placeholder.com/350/350"
-              alt="some product"
-              width="350"
-              height="350"
-            />
-          </div>
-          <div className="product-detail">
-            <h1>Product name: ...</h1>
-            <h2>Product price: ... Baht</h2>
-            <p>Product description: .....</p>
-          </div>
-
-          <button className="delete-button">x</button>
-        </div>
+        {productInfo.map((product) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            onDelete={() => deleteProduct(product.id)}
+          />
+        ))}
       </div>
     </div>
   );
